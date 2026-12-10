@@ -1,0 +1,139 @@
+<mxfile host="65bd71144e">
+    <diagram id="policypilot-arch" name="PolicyPilot Architecture">
+        <mxGraphModel dx="1020" dy="228" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="960" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="zone1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f7ff;strokeColor=#6c8ebf;dashed=1;verticalAlign=top;align=left;fontStyle=1;fontSize=13;spacingLeft=10;spacingTop=6;" value="OFFLINE — BUILD-TIME PIPELINE (ingest &amp; index)" vertex="1">
+                    <mxGeometry height="260" width="1220" x="40" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="zone2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fff4;strokeColor=#82b366;dashed=1;verticalAlign=top;align=left;fontStyle=1;fontSize=13;spacingLeft=10;spacingTop=6;" value="ONLINE — QUERY-TIME (answer a question)" vertex="1">
+                    <mxGeometry height="330" width="1220" x="40" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="zone3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7f0;strokeColor=#d79b00;dashed=1;verticalAlign=top;align=left;fontStyle=1;fontSize=13;spacingLeft=10;spacingTop=6;" value="DELIVERY — CI/CD &amp; DEPLOY" vertex="1">
+                    <mxGeometry height="240" width="1220" x="40" y="690" as="geometry"/>
+                </mxCell>
+                <mxCell id="src" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" value="Raw data sources&#xa;&#xa;• data/corpus/ (364 docs)&#xa;• data/registry/dms_export.csv&#xa;• data/real/ (Reg E/Z/CC)&#xa;• data/db/ (case DB)&#xa;• changes/release-*/" vertex="1">
+                    <mxGeometry height="150" width="190" x="70" y="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="A" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="A. Ingestion pipeline&#xa;&#xa;parse all file types,&#xa;extract metadata,&#xa;reconcile vs registry" vertex="1">
+                    <mxGeometry height="90" width="160" x="300" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="B" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="B. Versioned document store&#xa;&#xa;versions, status,&#xa;effective windows,&#xa;supersedes-lineage" vertex="1">
+                    <mxGeometry height="90" width="170" x="500" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="C" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="C. Chunking + embedding&#xa;&#xa;citeable spans,&#xa;keep exact quote text" vertex="1">
+                    <mxGeometry height="90" width="160" x="710" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="D" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="D. Vector index&#xa;&#xa;vectors + metadata&#xa;(doc_id, version,&#xa;effective_from/to, status)" vertex="1">
+                    <mxGeometry height="110" width="160" x="910" y="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="E" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="E. Change-feed processor — applies changes/release-* in order (UPSERT / RETIRE / DELETE), honors future effective_from → updates B &amp; D" vertex="1">
+                    <mxGeometry height="50" width="570" x="500" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Analyst&#xa;&#xa;CLI / Web UI" vertex="1">
+                    <mxGeometry height="80" width="140" x="70" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="F" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="F. API (FastAPI)&#xa;&#xa;/ask (question + as_of)&#xa;/health" vertex="1">
+                    <mxGeometry height="90" width="170" x="260" y="435" as="geometry"/>
+                </mxCell>
+                <mxCell id="G" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;fontStyle=1;" value="G. Agent loop&#xa;&#xa;plan → retrieve →&#xa;call tools → check&#xa;versions &amp; dates →&#xa;compose or refuse" vertex="1">
+                    <mxGeometry height="120" width="170" x="490" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="H" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="H. Retriever&#xa;&#xa;vector search filtered by&#xa;as-of date + status" vertex="1">
+                    <mxGeometry height="80" width="170" x="490" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="I" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="I. Tools&#xa;&#xa;• business_day_calculator&#xa;  (federal holidays)&#xa;• sql_query (read-only)" vertex="1">
+                    <mxGeometry height="110" width="200" x="720" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="casedb" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" value="Case DB&#xa;harborline_disputes.sqlite" vertex="1">
+                    <mxGeometry height="80" width="160" x="740" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="J" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="J. Answer composer&#xa;&#xa;enforce citation format,&#xa;conflict rule (which&#xa;source wins &amp; why),&#xa;refusal decision" vertex="1">
+                    <mxGeometry height="120" width="180" x="980" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="resp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Cited answer&#xa;{answer, as_of, citations[],&#xa;reg_refs[], refused}" vertex="1">
+                    <mxGeometry height="80" width="180" x="980" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="repo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" value="GitHub repo&#xa;code + CLAUDE.md" vertex="1">
+                    <mxGeometry height="70" width="150" x="70" y="760" as="geometry"/>
+                </mxCell>
+                <mxCell id="ci" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" value="CI (on every PR)&#xa;lint · unit tests ·&#xa;20-question eval gate" vertex="1">
+                    <mxGeometry height="70" width="200" x="280" y="760" as="geometry"/>
+                </mxCell>
+                <mxCell id="cd" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" value="CD (on merge to main)&#xa;build image · deploy ·&#xa;smoke-test live URL" vertex="1">
+                    <mxGeometry height="70" width="200" x="540" y="760" as="geometry"/>
+                </mxCell>
+                <mxCell id="cloud" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" value="Cloud&#xa;public live URL&#xa;(Render/Fly/…)" vertex="1">
+                    <mxGeometry height="70" width="160" x="800" y="760" as="geometry"/>
+                </mxCell>
+                <mxCell id="secrets" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" value="GitHub Secrets&#xa;API keys (never in repo)" vertex="1">
+                    <mxGeometry height="70" width="180" x="1020" y="760" as="geometry"/>
+                </mxCell>
+                <mxCell id="K" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="K. Eval harness — runs eval/questions_public.jsonl → scores by type + citation/refusal quality → predictions.jsonl, EVAL_REPORT.md" vertex="1">
+                    <mxGeometry height="50" width="460" x="280" y="855" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_src_a" edge="1" parent="1" source="src" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="A">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_a_b" edge="1" parent="1" source="A" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="B">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_b_c" edge="1" parent="1" source="B" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="C">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_c_d" edge="1" parent="1" source="C" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="D">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_e_b" edge="1" parent="1" source="E" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;" target="B">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_e_d" edge="1" parent="1" source="E" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;" target="D">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_user_f" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="F">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_f_g" edge="1" parent="1" source="F" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="G">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_g_h" edge="1" parent="1" source="G" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" target="H" value="retrieve">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_g_i" edge="1" parent="1" source="G" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" target="I" value="tool calls">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_i_casedb" edge="1" parent="1" source="I" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" target="casedb" value="SQL">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_h_d" edge="1" parent="1" source="H" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;fontSize=10;" target="D" value="as-of filtered search">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_g_j" edge="1" parent="1" source="G" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="J">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_j_resp" edge="1" parent="1" source="J" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="resp">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_repo_ci" edge="1" parent="1" source="repo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="ci">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_ci_cd" edge="1" parent="1" source="ci" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" target="cd" value="on green + merge">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_cd_cloud" edge="1" parent="1" source="cd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="cloud">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_secrets_cd" edge="1" parent="1" source="secrets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;" target="cd">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_k_ci" edge="1" parent="1" source="K" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" target="ci" value="eval gate">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_cloud_f" edge="1" parent="1" source="cloud" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;fontSize=10;strokeColor=#d79b00;" target="F" value="hosts the app">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
